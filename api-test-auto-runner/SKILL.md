@@ -93,6 +93,20 @@ Reference knowledge base: `doc/线上请求标准参数模板.md` in RcmTestProj
 | Security (SQL injection, XSS) | 2-3 | P2 |
 | Performance (timeout check) | 1-2 | P2 |
 
+**受约束执行闭环（v16 借鉴大猫）— 写进脚本的强制守则**:
+
+自动化执行不是"跑脚本"，是**重置 → 观察 → 执行 → 评估 → 恢复**五段闭环。核心转变：自动化从「完成操作」变成「验证结果」。没有闭环的自动化 = 残留起点 + 假成功 + 盲目重跑。
+
+| 段 | 脚本内落法（MANDATORY） |
+|---|---|
+| **重置 Reset** | 每个写操作用例执行前记录前置状态（入口、账号、关键数据版本）；**恢复证据不完整时禁止执行写操作**（跳过并标记 SKIPPED-NO-RESET） |
+| **观察 Observe** | 断言不只看 HTTP 200：状态码 + 业务返回码 + 关键业务字段三者联合断言——单一信号会"页面假成功" |
+| **执行 Execute** | **写操作用唯一业务键**（幂等键/查询条件中带唯一标识），重复运行不产生重复数据；一次执行只承载一个业务意图 |
+| **评估 Assess** | 断言失败不中断后续用例（逐例捕获、独立判定），pass/fail 计数由确定性规则统计，不靠模型读输出猜 |
+| **恢复 Recover** | 脚本自动重试仅限「瞬时错误 + 状态明确 + 动作可重复」三条件齐备（如 connection-reset）；数据污染类失败禁止自动重试，标记 DATA-POLLUTED 等人工介入 |
+
+**Anti-closed-loop check**: 生成的脚本若缺少上述任一段（如写用例无幂等键、失败盲目重跑），视为脚本缺陷，必须修完再进 Phase 3。
+
 ### Phase 3: Auto Execution
 
 **Objective**: Run the generated test script immediately.
@@ -141,8 +155,10 @@ Apply structured analysis:
 
 ```
 Failure detected
+├── 批量失败? → 先排环境 → 网络问题（连通性/超时/DNS）→ 修复后重跑
 ├── Script crashes? → Fix script → Re-run (Phase 3)
 ├── Assertion wrong? → Check API response manually → Fix expected value → Re-run
+│   （注意排除 Content-Type 解析问题与变量未注入，二者常伪装成"断言有误"）
 ├── API response unexpected? 
 │   ├── Field missing → API change or bug?
 │   │   ├── Check if field exists in verbose output → If yes: fix assertion
@@ -150,6 +166,8 @@ Failure detected
 │   └── Value wrong → Product bug
 └── All assertions correct but failing → Check test logic → Fix
 ```
+
+> 六层排除链纪律（与 `test-result-analysis` skill 一致）：**环境 → 网络 → 证书 → 变量 → Content-Type → 断言**，逐层排除完才写"疑似产品缺陷"；不能稳定复现的失败只输出"证据不足"。误报会烧掉开发对自动化的信任。
 
 **Reference**: See `references/diagnosis-guide.md` for detailed diagnosis patterns.
 
@@ -210,6 +228,10 @@ If user provides:
 | Only report pass/fail count | No actionable info | Include root cause analysis |
 | Hardcode expected values | Fragile | Use configurable test data |
 | Ignore None/empty responses | Script crashes | Use `or []`, `or {}`, `or ""` |
+| 写操作无唯一业务键 | 重复运行产生重复数据，测试本身污染环境 | 写用例必须带幂等键（唯一业务键） |
+| 无重置直接写 | 恢复不了就毁数据 | 恢复证据不完整 → SKIPPED-NO-RESET，禁止写 |
+| 断言只看 HTTP 200 | "页面假成功"——业务码错了照样绿 | 状态码 + 业务码 + 关键字段联合断言 |
+| 瞬时失败盲目重跑 | 把数据污染刷成"偶发" | 仅三条件齐备（瞬时/状态明确/可重复）才自动恢复 |
 
 ## Additional Resources
 

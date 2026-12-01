@@ -4,6 +4,30 @@
 
 Generated test scripts MUST follow this 6-section structure. Each section is mandatory.
 
+## Section 0: 受约束执行闭环守则（v16 借鉴大猫）
+
+写操作类用例必须满足五段闭环（重置→观察→执行→评估→恢复），在脚本里落成以下强制结构：
+
+```python
+# --- 五段闭环守则（写操作用例 MANDATORY）---
+# 1. 重置 Reset：写用例执行前记录前置状态；恢复证据不完整 → SKIPPED-NO-RESET，禁止写
+#    落法：每个写用例带 'precondition_check' 字段（如：先查询唯一业务键应不存在）
+# 2. 观察 Observe：联合断言 = HTTP 状态码 + 业务返回码 + 关键业务字段，禁止只断言 200
+# 3. 执行 Execute：写操作用唯一业务键（幂等键），格式如 f'autotest_{uuid4().hex[:8]}'
+#    —— 重复运行不产生重复数据
+# 4. 评估 Assess：逐例捕获异常独立判定，pass/fail 由计数器统计（确定性规则，不靠解读）
+# 5. 恢复 Recover：自动重试仅限三条件齐备（瞬时错误 + 状态明确 + 动作可重复）；
+#    数据污染类失败 → 标记 DATA-POLLUTED，禁止自动重试，等人工介入
+
+IDEMPOTENT_KEY = f"autotest_{uuid4().hex[:8]}"   # 每次运行的唯一业务键
+
+def is_transient(exc):
+    """仅瞬时错误（连接重置/超时）允许自动重试"""
+    return isinstance(exc, (requests.ConnectionError, requests.Timeout))
+```
+
+违反任一条（写用例无幂等键 / 无前置检查直接写 / 只断言 200 / 失败盲目重跑）= 脚本缺陷，修完才能执行。
+
 ## Section 1: Configuration
 
 ```python

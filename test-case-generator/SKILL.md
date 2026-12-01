@@ -1,6 +1,6 @@
 ---
 name: test-case-generator
-description: Generate comprehensive test cases from requirement documents using systematic testing methodologies. Use this skill when user asks to "generate test cases", "create test cases from requirements", "design test scenarios", "analyze testing points", or provides a requirement document and wants test coverage analysis. Supports 10 testing dimensions including functionality, input validation, boundary testing, business rules, state transitions, exceptions, concurrency/idempotency, fault tolerance, security, and performance testing. Includes comprehensive API testing coverage with 7 dimensions. **NEW v2.3**: Added Excel generation best practices, Python error prevention guidelines, and output file validation to prevent common syntax/runtime errors. **v2.2**: Enhanced document reading capability supporting text (with images), URLs (with auto-auth browser), and complete visual content extraction from UI mockups, diagrams, and configuration tables.
+description: Generate comprehensive test cases from requirement documents using systematic testing methodologies. Use this skill when user asks to "generate test cases", "create test cases from requirements", "design test scenarios", "analyze testing points", or provides a requirement document and wants test coverage analysis. Supports 10 testing dimensions including functionality, input validation, boundary testing, business rules, state transitions, exceptions, concurrency/idempotency, fault tolerance, security, and performance testing. Includes comprehensive API testing coverage with 7 dimensions. **NEW v3.1**: Added Step 0.5 business rule extraction (GATE-0.5: every expected result must cite a rule ID traceable to requirement原文; rule-less expectations become 待确认项, never fabricated) and 待确认清单 output. **NEW v2.3**: Added Excel generation best practices, Python error prevention guidelines, and output file validation to prevent common syntax/runtime errors. **v2.2**: Enhanced document reading capability supporting text (with images), URLs (with auto-auth browser), and complete visual content extraction from UI mockups, diagrams, and configuration tables.
 ---
 
 ## ⚠️ 执行铁律 (MANDATORY ENFORCEMENT RULES)
@@ -15,8 +15,9 @@ description: Generate comprehensive test cases from requirement documents using 
 6. **You MUST NOT skip any testing dimension** — even if it seems "not applicable", explain why and provide at least defensive test cases
 7. **You MUST NOT use vague placeholders** like "等", "...", "etc.", "similar cases" to abbreviate test cases — every single case must be written out with full content
 8. **You MUST read the complete requirement document before starting analysis** — no skimming, no guessing
-9. **You MUST proceed through Steps 0→1→2→3→4→5→6→7 IN ORDER** — do not jump ahead
+9. **You MUST proceed through Steps 0→0.5→1→2→3→4→5→6→7 IN ORDER** — do not jump ahead
 10. **You MUST stop at every ⛔ CHECKPOINT and verify before proceeding**
+11. **EVERY test case expected result MUST cite a business rule ID (GATE-0.5)** — 预期结果必须引用《业务规则清单》的规则编号（如 R-012）；**没有规则依据的预期 = 待确认项，不是用例**，单独列入"待确认清单"交还需求方，禁止编造
 
 ### 📊 Output Calibration (USE THIS TO SET YOUR TARGET)
 
@@ -41,6 +42,8 @@ Before generating, estimate complexity and set your target:
 - **MUST NOT** proceed past a checkpoint without verification
 - **MUST NOT** write "similar test cases apply" — write EACH case explicitly
 - **MUST NOT** reduce output because of "token concerns" — completeness is mandatory
+- **MUST NOT** feed a long requirement document into analysis in one pass (长需求一次喂入) — extract rules batch-by-batch with per-batch verification (Step 0.5)
+- **MUST NOT** fabricate expected results the requirement never states (提示文案、默认值、处理方式是编的) — those become 待确认项, not test cases
 
 ---
 
@@ -313,6 +316,52 @@ Identify the input format:
 
 ---
 
+### Step 0.5: 业务规则提取 (Rule Extraction) — GATE-0.5
+
+> 借鉴扬帆方案（v16 融入）。解决两大隐性痛点：**长需求里分散的条件和例外被遗漏**（主流程保留、细节丢失）；**模型补写需求未规定的预期**（预期是编的，评审时分不清原文要求 vs 模型推测）。
+> **本 skill 的理想输入是"澄清后的需求 + 规则清单"。只有规则清单时直接从 Step 1 进入；只有原始长需求时，必须先走本步产出规则清单。**
+
+#### 0.5.1 规则提取流水线
+
+```
+解析保留结构（章节/表格/列表/来源位置）
+→ 长文分批（控制单次输入量，保留章节内关联；禁止一次喂入全文）
+→ 按批提取业务规则（自然语言 → 完整规则陈述 + 原文引用位置）
+→ 逐批核验（对照原文查遗漏，发现问题只局部重处理该批次）
+→ 归并重复规则（概括与细节合并，保留未被概括表达的要求）
+→ 关联分析（条件/结果/跨规则约束）
+→ 输出统一目录大纲
+```
+
+#### 0.5.2 《业务规则清单》格式
+
+每条规则 = 规则编号 + 规则陈述 + 原文引用位置 + 关联规则编号：
+
+```markdown
+### 业务规则清单
+
+| 规则编号 | 规则陈述 | 原文引用 | 关联规则 |
+|---|---|---|---|
+| R-001 | 同一用户 24 小时内最多弹 1 次 NPS 卡片 | PRD §2.1 | R-003 |
+| R-002 | 关闭卡片后 30 天内不再弹出 | PRD §2.3 | R-001 |
+```
+
+#### 0.5.3 大纲交互（生成前人可控）
+
+规则清单归并后，先向用户呈现**统一目录大纲**（已识别的功能模块 × 规则数量），用户可只选择需要生成的范围，再进入 Step 1。用户明确要求全量时可跳过选择，但大纲仍必须输出。
+
+#### ⛔ CHECKPOINT 0.5: GATE-0.5 verification
+
+- [ ] 每条规则都有原文引用位置（编号必须可回溯到需求原文）？
+- [ ] 长需求是否分批提取且逐批核验过（无"一次喂入"）？
+- [ ] 重复/概括规则已归并，细节未被概括吞掉？
+- [ ] 规则清单是否已输出为独立产出物（后续每条用例预期都要引用这里的编号）？
+- [ ] If ANY check fails → STOP and redo rule extraction before proceeding
+
+**GATE-0.5 铁律**: 后续 Step 4 中每条用例的预期结果必须引用规则编号；引用不到规则编号的预期，一律进"待确认清单"，**不是用例**。
+
+---
+
 ### Step 1: Analyze Requirements
 
 Read and understand the requirement document thoroughly:
@@ -534,6 +583,7 @@ Choose appropriate testing design methods based on the nature of the requirement
 - **DO NOT** merge scenarios — each unique scenario gets its own row
 - **DO NOT** write "similar to TC-XXX" — duplicate the full content
 - **DO NOT** stop generating because output is long — completeness is mandatory
+- **DO NOT** write any expected result without citing a rule ID (GATE-0.5): 预期结果格式 = `[规则编号] + 预期内容`，如 `R-012: 返回 HTTP 400，code=PARAM_MISSING`。写不出规则编号的预期 → 移入"待确认清单"（含：想要的预期 + 为什么规则清单答不了），禁止编造
 
 #### 4.1 Functional Test Cases
 
@@ -771,8 +821,17 @@ For EACH of 10 dimensions:
 - [ ] No test case says "similar to TC-XXX" without full content
 - [ ] Every test case has specific input data (not vague descriptions)
 - [ ] Every test case has specific expected result (not "should work")
+- [ ] **Every expected result cites a business rule ID (GATE-0.5)** — sample-check 10 random cases; any expected result without R-xxx citation → move to 待确认清单 and fix
 - [ ] Every test case has clear test steps
 **If ANY fails → INCOMPLETE. Fix before proceeding.**
+
+#### Gate 7: Rule Traceability (GATE-0.5)
+```
+Total expected results citing rule IDs: ___ / ___
+待确认清单 entries (no rule basis): ___
+PASS if: every in-scope case cites R-xxx, and all rule-less expectations moved to 待确认清单
+```
+**If FAIL → INCOMPLETE. Fix citations or move rule-less expectations out.**
 
 #### Gate 6: Self-Check Questions
 
@@ -827,6 +886,7 @@ For EACH of 10 dimensions:
 - [ ] Gate 4 PASSED (every dimension has ≥ 5 cases, none has 0)
 - [ ] Gate 5 PASSED (no placeholder text, all cases have specific data)
 - [ ] Gate 6 PASSED (all 6 self-check questions answered, no 遗漏 items)
+- [ ] Gate 7 PASSED (GATE-0.5: every expected result cites R-xxx; rule-less expectations in 待确认清单)
 - [ ] If ANY gate FAILED → STOP, go back to Step 4, supplement, and re-run ALL gates
 
 ---
@@ -1089,13 +1149,15 @@ Use `scripts/export_to_xmind.py` to export test cases to XMind mind map format.
 ```
 
 **Expected Output Sections:**
-1. ✅ 需求解析（8个方面 — including API list and calibration target）
-2. ✅ 测试点分析（10个维度，每个维度 ≥ 5 test points）
-3. ✅ 功能测试用例（表格 — ALL cases written explicitly, no abbreviations）
-4. ✅ 接口测试用例（表格 — ≥ 7 cases per endpoint）
-5. ✅ 覆盖说明（清单 with actual case counts per dimension）
-6. ✅ 自检与补充（6 gates PASS/FAIL + 6 questions）
-7. ✅ 测试总结报告（with dimension-by-dimension statistics）
+1. ✅ 业务规则清单（Step 0.5 产出：规则编号 + 陈述 + 原文引用 + 关联规则）
+2. ✅ 需求解析（8个方面 — including API list and calibration target）
+3. ✅ 测试点分析（10个维度，每个维度 ≥ 5 test points）
+4. ✅ 功能测试用例（表格 — ALL cases written explicitly, no abbreviations; 预期结果引用 R-xxx）
+5. ✅ 接口测试用例（表格 — ≥ 7 cases per endpoint; 预期结果引用 R-xxx）
+6. ✅ 待确认清单（GATE-0.5：无规则依据的预期，单独列出交还需求方）
+7. ✅ 覆盖说明（清单 with actual case counts per dimension）
+8. ✅ 自检与补充（7 gates PASS/FAIL + 6 questions）
+9. ✅ 测试总结报告（with dimension-by-dimension statistics）
 
 **Output Size Expectation:**
 - Simple requirement → 80-120 test cases
@@ -1107,7 +1169,14 @@ Use `scripts/export_to_xmind.py` to export test cases to XMind mind map format.
 
 ## Changelog
 
-### v3.0 (Enforcement Edition — CURRENT)
+### v3.1 (Rule Extraction Edition — CURRENT)
+- ✅ Added Step 0.5: business rule extraction pipeline (结构解析→分批提取→逐批核验→归并→关联→大纲)
+- ✅ Added GATE-0.5: expected results must cite rule IDs; rule-less expectations → 待确认清单
+- ✅ Added 长需求分批 discipline (禁止一次喂入全文)
+- ✅ Added 大纲交互 (user selects generation scope from rule outline)
+- ✅ Added Gate 7 (Rule Traceability) to Self-Check Gate
+
+### v3.0 (Enforcement Edition)
 - ✅ Added ⚠️ 执行铁律 (Mandatory Enforcement Rules) section at top
 - ✅ Added quantitative output calibration (Simple/Medium/Complex targets)
 - ✅ Added 🚫 Prohibited Behaviors section

@@ -13,7 +13,7 @@
 | 测试全流程 | ~3 天 | ~半天 | **6 倍** |
 | 用例覆盖维度 | 3-5 维 | 10 维系统覆盖 | **2-3 倍** |
 
-## 技能总览（9 个）
+## 技能总览（10 个）
 
 | 技能 | 定位 | 核心能力 |
 |------|------|---------|
@@ -53,19 +53,36 @@
 ## 安装
 
 ```bash
-# OpenCode
-cp -r <skill-dir> ~/.config/opencode/skills/
+# 方式一（推荐）：软链同步 —— 改一处，所有 agent 立即生效
+git clone https://github.com/jerry00007/ai-testing-skills ~/Documents/workspace/ai-testing-skills
+ln -s ~/Documents/workspace/ai-testing-skills/<skill-dir> ~/.config/opencode/skills/   # OpenCode
+ln -s ~/Documents/workspace/ai-testing-skills/<skill-dir> ~/.claude/skills/           # Claude Code
+ln -s ~/Documents/workspace/ai-testing-skills/<skill-dir> ~/.codex/skills/            # Codex
 
-# Claude Code
-cp -r <skill-dir> ~/.claude/skills/
+# 方式二（传统）：拷贝安装（更新需重新拷贝，易产生多副本漂移）
+cp -r <skill-dir> ~/.config/opencode/skills/
 ```
 
 重启 AI 助手会话后技能自动加载，使用各技能文档中的触发词调用。
+
+## 多 Agent 同步架构（symlink 单源）
+
+本仓库是所有自建通用 skill 的**唯一编辑点**（source of truth）。三个 agent 的 skills 目录通过软链指向本仓库，实现「一处修改，三端即时生效」：
+
+```
+~/Documents/workspace/ai-testing-skills/   ← 只改这里 + git commit
+        ├── ~/.config/opencode/skills/<skill>  -> 软链
+        ├── ~/.claude/skills/<skill>           -> 软链
+        └── ~/.codex/skills/<skill>            -> 软链
+```
+
+更新纪律：改 skill → 本仓库内修改 → `git commit && git push`。**禁止**直接改 agent 目录下的软链目标之外的多副本拷贝（会 drift）。agent 专属 skill（如 opencode-browser、obsidian-sync）不进本仓库，保留实体目录。
 
 ## 依赖
 
 - [test-case-generator]：Python 3.8+，`pip3 install openpyxl`（Excel 导出）
 - [api-test-auto-runner]：Python 3.8+，`pip3 install requests pandas openpyxl`
+- [kimi-webbridge]：Kimi 浏览器扩展（127.0.0.1:10086）
 - 其余技能：无额外依赖
 
 ## 目录结构
@@ -74,13 +91,14 @@ cp -r <skill-dir> ~/.claude/skills/
 ai-testing-skills/
 ├── three-musketeers/       # 三剑客需求评审
 ├── requirement-review/     # PRD 评审 + 知识库交叉验证
-├── test-case-generator/    # 用例自动生成 V3.x
+├── test-case-generator/    # 用例自动生成 V3.x（含 Step 0.5 规则提取）
 ├── api-test-auto-runner/   # 脚本执行出报告
 ├── rcm-test-generator/     # 推荐系统测试生成
 ├── test-result-analysis/   # 测试结果分析
 ├── test-feedback-doc/      # 测试反馈文档
 ├── test-report-generator/  # 测试报告生成
-└── code-review/            # 代码审查
+├── code-review/            # 代码审查
+└── kimi-webbridge/         # 通用：真实浏览器自动化（跨 agent 共享）
 ```
 
 ---
@@ -89,11 +107,11 @@ ai-testing-skills/
 
 # AI Testing Skills (English)
 
-A collection of 9 production-grade AI agent skills for OpenCode / Claude Code that cover the **end-to-end testing workflow**: requirement review, test case design (10-dimension systematic coverage with quantitative gates), automated script execution with bug triage, evidence-driven result analysis, feedback docs, and structured test reports (IEEE 829 / ISTQB / Minto Pyramid).
+A collection of 10 production-grade AI agent skills for OpenCode / Claude Code / Codex that cover the **end-to-end testing workflow**: requirement review, test case design (10-dimension systematic coverage with quantitative gates), automated script execution with bug triage, evidence-driven result analysis, feedback docs, and structured test reports (IEEE 829 / ISTQB / Minto Pyramid).
 
 Measured impact: 25x faster test case authoring, 6x faster end-to-end testing cycle, 6x more requirement defects found before development starts.
 
-See the table above for per-skill details. Copy any skill directory into `~/.config/opencode/skills/` (OpenCode) or `~/.claude/skills/` (Claude Code) and restart your session.
+See the table above for per-skill details. Recommended install: clone this repo once and symlink each skill into your agent's skills directory (`~/.config/opencode/skills/`, `~/.claude/skills/`, `~/.codex/skills/`) — edit once, every agent picks it up instantly. Traditional copy-install also works; restart your session after either.
 
 ## License
 
