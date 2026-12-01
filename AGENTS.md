@@ -16,7 +16,11 @@
 
 1. 需要某技能时，**直接读取主仓中该技能的 `SKILL.md` 全文**，严格按其流程与铁律执行（各 SKILL.md 内的 MUST/MUST NOT 条款是硬约束）。
 2. 触发时机：用户请求命中技能 `description` 中的触发词，或用户直接点名技能名。
-3. 当前技能清单（10 个；**以实际扫描主仓目录为准**，本表可能滞后）：
+3. 接入方式（按宿主 harness 能力三选一，均零复制、直读主仓）：
+   - **原生 skill 目录的 harness（如 opencode CLI）**：`~/.config/opencode/skills/<skill-name>` 已是指向主仓的软链，宿主自动加载。
+   - **DSH（DeepSeek Harness）**：`@local/opencode-skills` bundle 的 `skills-ai-testing` 提供方直接挂载主仓路径（见 DSH 侧 `opencode-skills/docs/DETAIL.md`）。
+   - **无 skill 机制的 harness**：用第 5 节的最小 loader。
+4. 当前技能清单（10 个；**以实际扫描主仓目录为准**，本表可能滞后）：
 
 | 技能 | 用途 |
 |---|---|
@@ -44,6 +48,7 @@ git push
 ```
 
 3. 开始会话时若要改技能，先 `git pull` 同步远端，避免覆盖他处改动。
+4. `git push` 失败（远端不可达）时：本地 commit 已保留历史，**明确报告用户**，不得静默跳过、不得因此撤销 commit。
 
 ## 4. 禁止事项（drift 防护，均为硬约束）
 
@@ -79,4 +84,12 @@ def load_skill(name: str) -> str:  # 命中技能时调用：注入完整正文
 
 ## 6. 接入自检
 
-接入完成后应能正确回答：「你有哪些可用技能？」——答案为主仓 10 个技能的名称与用途（第 2 节清单）。列不出来 = 加载路径未指向主仓，回到第 1 节检查路径。
+接入完成后应能正确回答：「你有哪些可用技能？」——答案为主仓目录扫描出的全部技能名称与用途（**以实际扫描结果为准**，不硬编码个数；当前 10 个见第 2 节清单）。列不出来 = 加载路径未指向主仓，回到第 1 节检查路径。
+
+软链一致性自检（opencode 侧）：
+
+```bash
+ls -l ~/.config/opencode/skills | grep '\->' | grep ai-testing-skills | wc -l   # 应等于主仓技能数
+```
+
+软链数量少于主仓目录数 = 有副本或漂移前兆，逐个补齐软链。
