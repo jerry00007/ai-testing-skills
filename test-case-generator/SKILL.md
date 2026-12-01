@@ -1,6 +1,20 @@
 ---
 name: test-case-generator
-description: Generate comprehensive test cases from requirement documents using systematic testing methodologies. Use this skill when user asks to "generate test cases", "create test cases from requirements", "design test scenarios", "analyze testing points", or provides a requirement document and wants test coverage analysis. Supports 10 testing dimensions including functionality, input validation, boundary testing, business rules, state transitions, exceptions, concurrency/idempotency, fault tolerance, security, and performance testing. Includes comprehensive API testing coverage with 7 dimensions. **NEW v3.1**: Added Step 0.5 business rule extraction (GATE-0.5: every expected result must cite a rule ID traceable to requirement原文; rule-less expectations become 待确认项, never fabricated) and 待确认清单 output. **NEW v2.3**: Added Excel generation best practices, Python error prevention guidelines, and output file validation to prevent common syntax/runtime errors. **v2.2**: Enhanced document reading capability supporting text (with images), URLs (with auto-auth browser), and complete visual content extraction from UI mockups, diagrams, and configuration tables.
+description: >-
+  Generate comprehensive test cases from requirement documents using systematic testing
+  methodologies. Use this skill when user asks to "generate test cases", "create test cases
+  from requirements", "design test scenarios", "analyze testing points", or provides a
+  requirement document and wants test coverage analysis. Supports 10 testing dimensions
+  including functionality, input validation, boundary testing, business rules, state
+  transitions, exceptions, concurrency/idempotency, fault tolerance, security, and
+  performance testing. Includes comprehensive API testing coverage with 7 dimensions.
+  NEW v3.1 — Added Step 0.5 business rule extraction (GATE-0.5: every expected result must
+  cite a rule ID traceable to requirement 原文; rule-less expectations become 待确认项,
+  never fabricated) and 待确认清单 output. v2.3 — Excel generation best practices, Python
+  error prevention guidelines, and output file validation to prevent common syntax/runtime
+  errors. v2.2 — Enhanced document reading capability supporting text (with images), URLs
+  (with auto-auth browser), and complete visual content extraction from UI mockups,
+  diagrams, and configuration tables.
 ---
 
 ## ⚠️ 执行铁律 (MANDATORY ENFORCEMENT RULES)
