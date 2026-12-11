@@ -61,26 +61,29 @@ git push
 若宿主 harness 无原生 skill 机制，用以下最小 loader 复刻「索引注入 + 按需加载」：
 
 ```python
-import re, pathlib
+import pathlib
+import yaml  # pip install PyYAML
 MASTER = pathlib.Path("/Users/jerry/Documents/workspace/ai-testing-skills")
 
 def skill_index() -> str:          # 启动时调用：拼进 system prompt
     lines = ["## 可用技能（按需调用）"]
     for md in sorted(MASTER.glob("*/SKILL.md")):
         text = md.read_text(encoding="utf-8")
-        m = re.match(r"^---\n(.+?)\n---", text, re.S)
-        if not m:
-            continue
-        fm = dict(re.findall(r"^(\w+):\s*(.+)$", m.group(1), re.M))
-        if "name" in fm and "description" in fm:
-            lines.append(f"- {fm['name']}: {fm['description'][:120]}")
+        opening, header, _ = text.split("---", 2)
+        if opening.strip():
+            raise ValueError(f"{md}: expected YAML frontmatter at start")
+        fm = yaml.safe_load(header)
+        name, description = fm["name"], fm["description"]
+        if name != md.parent.name or not isinstance(description, str) or not description.strip():
+            raise ValueError(f"{md}: invalid skill name or description")
+        lines.append(f"- {name}: {' '.join(description.split())}")
     return "\n".join(lines)
 
 def load_skill(name: str) -> str:  # 命中技能时调用：注入完整正文
     return (MASTER / name / "SKILL.md").read_text(encoding="utf-8")
 ```
 
-注：frontmatter 的 `description` 可能是多行 YAML（`|` 块），生产使用时需扩展解析。
+索引保留 YAML 多行描述，元数据异常会明确报出文件路径。
 
 ## 6. 接入自检
 

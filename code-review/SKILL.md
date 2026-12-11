@@ -59,7 +59,8 @@ description: >
 
 ```
 生成方式：
-- diff 模式：git diff --name-status <base>..<head> 列出的所有文件
+- PR 模式：先记录 `git merge-base <target> <head>` 与实际 head，再用 `git diff --name-status <merge-base> <head>` 生成范围。
+- 工作区模式：分别记录暂存、未暂存和用户指定范围内的未跟踪文件。
   （含 Added / Modified / Deleted / Renamed，删除的文件也要审查"删除是否完整、有无残留引用"）
 - 全量模式：用户指定的文件列表，或目标目录下所有源码文件
 - 附加：untracked 新文件（git status 中的 ?? 条目）也必须纳入

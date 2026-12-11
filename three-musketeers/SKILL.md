@@ -9,8 +9,8 @@ description: This skill should be used when the user asks to "分析需求", "�
 
 ## ⚠️ 执行铁律 (MANDATORY ENFORCEMENT RULES)
 
-1. **Phase 1 (多维度分析)**: 每个专家必须产出至少 **5个实质性分析发现**，每个发现必须包含具体技术细节
-2. **Phase 2 (红蓝对抗)**: 必须识别至少 **5个真实问题**（禁止肤浅问题），每个问题必须有具体攻击场景
+1. **Phase 1 (多维度分析)**: 各角色都要扫完适用维度，每个发现须带具体证据和影响
+2. **Phase 2 (红蓝对抗)**: 逐条质疑关键假设，记录可支持的问题；允许零发现
 3. **Phase 3 (终版方案)**: 必须针对Phase 2的 **每一个问题** 给出具体修复方案，包含技术实现细节
 4. **禁止泛泛而谈**: 不允许出现"需要注意性能"而不指出具体性能瓶颈在哪
 5. **禁止跳过红蓝对抗**: Phase 2是不可跳过的核心环节
@@ -22,7 +22,6 @@ description: This skill should be used when the user asks to "分析需求", "�
 - MUST NOT produce analysis shorter than 300 words per expert in Phase 1
 - MUST NOT use generic statements without specific technical details
 - MUST NOT skip the red-blue confrontation phase (Phase 2)
-- MUST NOT identify fewer than 5 real problems in Phase 2
 - MUST NOT leave Phase 3 problems unaddressed
 - MUST NOT use vague language like "建议优化", "注意安全", "可能有问题", "需要关注"
 - MUST NOT proceed past a checkpoint without verification
@@ -38,7 +37,7 @@ description: This skill should be used when the user asks to "分析需求", "�
 
 关注"做正确的事"。追求业务逻辑的严密性、用户体验的无缝衔接以及商业价值的最大化。
 
-#### 分析维度（每个维度必须至少1个发现）:
+#### 分析维度（逐项检查，记录未发现问题或不适用）:
 
 **业务逻辑:**
 - 核心业务流程是否有缺失环节
@@ -81,7 +80,7 @@ description: This skill should be used when the user asks to "分析需求", "�
 
 关注"正确地做事"。追求系统的高性能、高伸缩性、安全性和技术方案的优雅。
 
-#### 分析维度（每个维度必须至少1个发现）:
+#### 分析维度（逐项检查，记录未发现问题或不适用）:
 
 **系统设计:**
 - 是否存在单点故障
@@ -131,7 +130,7 @@ description: This skill should be used when the user asks to "分析需求", "�
 
 负责"把事做对"。彻头彻尾的怀疑论者，专注于寻找漏洞、边界情况和系统崩溃的可能。
 
-#### 分析维度（每个维度必须至少1个发现）:
+#### 分析维度（逐项检查，记录未发现问题或不适用）:
 
 **输入验证:**
 - 所有外部输入是否经过校验（类型、长度、格式、范围）
@@ -183,7 +182,7 @@ description: This skill should be used when the user asks to "分析需求", "�
 
 ### 第一阶段：多维度分析 (Multi-Angle Analysis)
 
-三个专家分别给出专业意见。**每个专家必须产出至少5个实质性发现**，覆盖该专家的所有分析维度。
+三个专家分别给出专业意见。每个专家覆盖自己的适用分析维度并给出证据。
 
 输出格式：
 
@@ -240,9 +239,9 @@ description: This skill should be used when the user asks to "分析需求", "�
 
 ### ⛔ CHECKPOINT: Phase 1 Complete?
 
-- [ ] 产品专家: 至少5个具体发现? (current count: ___)
-- [ ] 架构师: 至少5个具体发现? (current count: ___)
-- [ ] 测试专家: 至少5个具体发现? (current count: ___)
+- [ ] 产品专家: 各适用维度均已检查？
+- [ ] 架构师: 各适用维度均已检查？
+- [ ] 测试专家: 各适用维度均已检查？
 - [ ] 每个发现是否包含具体技术细节（不能泛泛而谈）?
 - [ ] 每个发现是否包含问题描述 + 具体影响 + 建议修复三要素?
 
@@ -254,7 +253,7 @@ description: This skill should be used when the user asks to "分析需求", "�
 
 进入"红蓝对抗"模式。这是整个分析的核心环节——必须像真正的安全攻防一样，用具体场景挑战方案的每个薄弱点。
 
-**硬性要求：必须识别至少5个真实问题，覆盖以下三个攻击方向。**
+**硬性要求：逐一检视以下三个方向，记录证据和未发现问题的方向。**
 
 #### 攻击角度清单（必须逐一使用）:
 
@@ -302,7 +301,7 @@ description: This skill should be used when the user asks to "分析需求", "�
 - 影响范围: [对项目进度/质量/成本的影响]
 - 严重程度: 🔴高/🟡中/🟢低
 
-[... 继续直到至少5个问题被识别]
+[记录其余有证据的发现]
 
 ### 对抗总结
 - 总计发现: X个问题
@@ -319,7 +318,7 @@ description: This skill should be used when the user asks to "分析需求", "�
 
 ### ⛔ CHECKPOINT: Phase 2 Complete?
 
-- [ ] 至少5个真实问题被识别? (current count: ___)
+- [ ] 全部关键假设均已交叉复核？
 - [ ] 每个问题是否包含具体攻击场景（而非泛泛而谈）?
 - [ ] 是否覆盖了 QA→PM、QA→Architect、Architect→PM 三个方向?
 - [ ] 每个问题是否有严重程度评级?
@@ -383,7 +382,7 @@ description: This skill should be used when the user asks to "分析需求", "�
 ## 使用约束
 
 1. 三个角色必须独立思考，不允许互相妥协
-2. 第二阶段红蓝对抗必须至少发现5个真实问题
+2. 第二阶段红蓝对抗逐项复核关键假设
 3. 终版方案必须针对第二阶段每个问题给出具体修复
 4. 每个checkpoint必须逐项验证通过后才能进入下一阶段
 5. 如果分析对象过于简单，可以简化流程但必须说明具体原因并列出哪些检查项不适用

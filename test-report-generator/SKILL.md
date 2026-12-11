@@ -161,6 +161,10 @@ Audience Check:
 ### Principle 5: Trends Over Snapshots
 > Compare with previous baselines whenever possible. "Pass rate improved from 92% to 98%" is more valuable than "Pass rate is 98%".
 
+## 发布判定输入
+
+发布门禁引用 `references/best_practices.md` 中的项目准出规则。报告与测试反馈共用同一份已计算判定，引用必测项状态、阻塞原因与批准的豁免。保留 run_id、case_id 和 evidence_ref。
+
 ## Resources
 
 ### references/

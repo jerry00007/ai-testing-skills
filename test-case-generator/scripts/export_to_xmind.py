@@ -4,6 +4,9 @@ Test Case Generator - XMind Export Module
 Exports generated test cases to XMind mind map format for visual test case organization
 """
 
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
 import xmind
 from xmind.core.markerref import MarkerId
 from typing import List, Dict
@@ -20,84 +23,60 @@ def export_to_xmind(test_cases: List[Dict], output_file: str = "test_cases.xmind
         str: Success message
     """
     
-    try:
-        workbook = xmind.load(output_file)
+    target = Path(output_file)
+    with TemporaryDirectory(dir=target.parent) as directory:
+        scratch = Path(directory) / target.name
+        workbook = xmind.load(str(scratch))
         sheet = workbook.getPrimarySheet()
-        sheet.setTitle("Test Suite")
-        
+        sheet.setTitle("测试用例")
         root = sheet.getRootTopic()
-        root.setTitle("Test Cases")
-        root.addMarker(MarkerId.starBlue)
-        
+        root.setTitle("测试用例")
+
         modules = {}
+        features = {}
         for tc in test_cases:
-            module = tc.get('module', 'General')
+            module = tc.get("module", "通用")
+            feature = tc.get("feature", "")
             if module not in modules:
-                modules[module] = []
-            modules[module].append(tc)
-        
-        for module_name, module_tests in modules.items():
-            module_topic = root.addSubTopic()
-            module_topic.setTitle(module_name)
-            module_topic.addMarker(MarkerId.starGreen)
-            
-            features = {}
-            for tc in module_tests:
-                feature = tc.get('feature', module_name)
-                key = f"{module_name}_{feature}"
+                modules[module] = root.addSubTopic()
+                modules[module].setTitle(module)
+            parent = modules[module]
+            if feature and feature != module:
+                key = (module, feature)
                 if key not in features:
-                    features[key] = []
-                features[key].append(tc)
-            
-            for feature_key, feature_tests in features.items():
-                feature_name = feature_key.split('_', 1)[1]
-                feature_topic = module_topic.addSubTopic()
-                feature_topic.setTitle(feature_name)
-                
-                for tc in feature_tests:
-                    test_topic = feature_topic.addSubTopic()
-                    test_topic.setTitle(f"{tc.get('id', 'TC')}: {tc.get('name', 'Unnamed')}")
-                    
-                    notes = f"""
-ID: {tc.get('id', 'N/A')}
-Priority: {tc.get('priority', 'Medium')}
-Status: {tc.get('status', 'Not Run')}
+                    features[key] = parent.addSubTopic()
+                    features[key].setTitle(feature)
+                parent = features[key]
 
-Description:
-{tc.get('description', 'No description')}
+            topic = parent.addSubTopic()
+            case_id = tc.get("case_id") or tc.get("id", "TC")
+            topic.setTitle(f"{case_id}: {tc.get('name', '未命名')}")
+            steps = tc.get("steps", "")
+            if isinstance(steps, (list, tuple)):
+                steps = "\n".join(map(str, steps))
+            topic.setPlainNotes(
+                f"Des：\n{steps}\n\n种子数据：{tc.get('seed_data', '')}"
+                f"\n规则编号：{tc.get('rule_id', '')}\n预期：{tc.get('expected', '')}"
+            )
+            priority = tc.get("priority", "")
+            marker = {
+                "P0": "priority-1", "Critical": "priority-1",
+                "P1": "priority-2", "High": "priority-2",
+                "P2": "priority-3", "Medium": "priority-3",
+                "P3": "priority-4", "Low": "priority-4",
+            }.get(priority)
+            if marker:
+                topic.addMarker(marker)
+            status = str(tc.get("status", "")).upper()
+            flag = {"PASS": MarkerId.flagGreen, "FAIL": MarkerId.flagRed,
+                    "IN PROGRESS": MarkerId.flagYellow}.get(status)
+            if flag:
+                topic.addMarker(flag)
 
-Steps:
-{tc.get('steps', 'No steps defined')}
-
-Expected Result:
-{tc.get('expected', 'No expected result defined')}
-"""
-                    test_topic.setPlainNotes(notes)
-                    
-                    priority = tc.get('priority', 'Medium')
-                    if priority == 'Critical':
-                        test_topic.addMarker("priority-1")
-                    elif priority == 'High':
-                        test_topic.addMarker("priority-2")
-                    elif priority == 'Medium':
-                        test_topic.addMarker("priority-3")
-                    else:
-                        test_topic.addMarker("priority-4")
-                    
-                    status = tc.get('status', 'Not Run')
-                    if status == 'Pass':
-                        test_topic.addMarker(MarkerId.flagGreen)
-                    elif status == 'Fail':
-                        test_topic.addMarker(MarkerId.flagRed)
-                    elif status == 'In Progress':
-                        test_topic.addMarker(MarkerId.flagYellow)
-        
         xmind.save(workbook)
-        
-        return f"✅ Successfully exported {len(test_cases)} test cases to {output_file}"
-    
-    except Exception as e:
-        return f"❌ Error exporting to XMind: {str(e)}"
+        scratch.replace(target)
+    return f"✅ Successfully exported {len(test_cases)} test cases to {output_file}"
+
 
 if __name__ == "__main__":
     # Example usage

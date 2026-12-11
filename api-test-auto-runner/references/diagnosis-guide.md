@@ -40,11 +40,11 @@ result = (data.get('entity_result') or [{}])[0].get('name', '')
 **Signatures**:
 | Signature | How to Verify | Action |
 |---|---|---|
-| Field previously present now missing | Call API manually, check response | Update field path in assertions |
-| Field renamed (e.g., `result` → `data`) | Compare with previous response snapshot | Update all references |
-| New nesting level introduced | Check response JSON structure depth | Update dot-path traversal |
+| Field previously present now missing | Check captured response against approved contract | Preserve mismatch and escalate if the contract has not changed |
+| Field renamed (e.g., `result` → `data`) | Compare with approved contract version | Update references after confirmed change |
+| New nesting level introduced | Check approved field path | Repair parser only if contract already calls for that path |
 | Type change (list → dict, string → int) | `print(type(data['field']))` | Update type checks |
-| Response envelope changed (code → status) | Check top-level keys | Update status check logic |
+| Response envelope changed (code → status) | Check approved response schema | Preserve mismatch pending contract confirmation |
 
 **Verification Pattern**:
 ```python
@@ -58,7 +58,7 @@ for key in data.keys():
     print(f"  {key}: type={type(val).__name__}, value={str(val)[:100]}")
 ```
 
-**Decision**: Update assertions to match new API structure → Re-run. Document as breaking change.
+**Decision**: Keep the failing result and compare against the pinned contract. Update assertions after a confirmed, versioned contract change and retain both runs.
 
 ---
 
@@ -126,7 +126,7 @@ Impact: [affected users/scenarios]
 | Connection timed out | Network issue or overloaded service | Try again, increase timeout |
 | 500 Internal Server Error | Server-side crash | Check server logs |
 | 502/503/504 Gateway Error | Load balancer or upstream issue | Retry after delay |
-| SSL certificate error | Test env cert expired | Use `verify=False` |
+| SSL certificate error | Test env cert expired | Check the certificate and configure the trusted CA |
 | DNS resolution failure | Network config issue | Try IP address directly |
 
 **Decision**: Report to user. Cannot proceed until environment is fixed.
@@ -173,7 +173,7 @@ Test Failure Detected
 ├── Response Structure Changed? (field missing, renamed, type changed)
 │   ├── Call API manually with same params
 │   ├── Compare response with expected structure
-│   ├── If structure differs → API Change → Update assertions → Re-run
+│   ├── If structure differs → Contract mismatch → preserve failure; update assertions only after confirmed contract change
 │   └── If structure matches → Continue ↓
 │
 ├── API Response Value Wrong? (wrong data, missing data)

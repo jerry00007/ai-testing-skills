@@ -19,7 +19,7 @@
 |------|------|---------|
 | [three-musketeers](three-musketeers/) | 需求评审 | 产品/架构/QA 三角色深度剖析 + 红蓝对抗互质询，提前发现需求缺陷 |
 | [requirement-review](requirement-review/) | PRD 评审 | 知识库交叉验证协议，先基于代码库自动解答、再聚焦真正需要产品确认的问题 |
-| [test-case-generator](test-case-generator/) | 测试设计 | 10 维度系统化用例生成（功能/输入/边界/业务规则/状态/异常/并发幂等/容错/安全/性能）+ 6 项量化硬门禁，支持 Excel/XMind 导出 |
+| [test-case-generator](test-case-generator/) | 测试设计 | 10 维度扫描、按验收条件与风险设计用例，支持 Excel/XMind 导出 |
 | [api-test-auto-runner](api-test-auto-runner/) | 自动化执行 | 生成 Python 测试脚本 → 自动执行（3 次自修复）→ Bug 归因决策树（区分脚本 Bug/产品 Bug/API 变更/环境问题）→ Excel/MD 报告 |
 | [rcm-test-generator](rcm-test-generator/) | 推荐系统测试 | 推荐引擎实验测试用例生成：exp_info / test_api / test_log 三件套，AB 多桶对比、召回通路验证 |
 | [test-result-analysis](test-result-analysis/) | 结果分析 | 证据驱动：实际运行命令取原始输出、基线对比区分增量、失败归因四分类、PASS/FAIL/PARTIAL 结论 |
@@ -80,8 +80,8 @@ cp -r <skill-dir> ~/.config/opencode/skills/
 
 ## 依赖
 
-- [test-case-generator]：Python 3.8+，`pip3 install openpyxl`（Excel 导出）
-- [api-test-auto-runner]：Python 3.8+，`pip3 install requests pandas openpyxl`
+- [test-case-generator]：Python 3.8+，`pip3 install openpyxl XMind`（Excel 与 XMind 导出）
+- [api-test-auto-runner]：Python 3.8+，`pip3 install requests openpyxl`
 - [kimi-webbridge]：Kimi 浏览器扩展（127.0.0.1:10086）
 - 其余技能：无额外依赖
 
@@ -116,3 +116,7 @@ See the table above for per-skill details. Recommended install: clone this repo 
 ## License
 
 MIT
+
+## 通用链路离线回归
+
+使用临时虚拟环境安装 `requests openpyxl XMind PyYAML`，运行 `python -m unittest discover -s tests -v`。覆盖 HTTP 负向用例、结果导出、多轮 XMind 生成、技能索引和评分示例。

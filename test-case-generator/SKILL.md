@@ -21,35 +21,25 @@ description: >-
 
 **THIS SECTION IS NON-NEGOTIABLE. READ EVERY RULE BELOW. YOU WILL BE VERIFIED AGAINST THEM.**
 
-1. **EVERY API endpoint MUST have at least 7 test cases** — one per API testing dimension (参数校验, 功能验证, 异常处理, 幂等性, 并发, 性能, 容错)
-2. **EVERY input field MUST have at least 5 test cases** — valid value + boundary-low + boundary-high + invalid + empty/null
-3. **ALL 10 testing dimensions MUST have test cases** — minimum 5 per dimension. No exceptions.
-4. **Standard requirement documents should produce 150-300 test cases total**
-5. **If total test cases < 80, your coverage is INCOMPLETE** — you MUST go back and supplement
-6. **You MUST NOT skip any testing dimension** — even if it seems "not applicable", explain why and provide at least defensive test cases
+1. 每条验收条件关联可执行用例，或记录待确认、未覆盖及原因。
+2. 逐项扫描十个维度和七个 API 维度，按变更影响与风险决定深度，允许标为不适用。
+3. 输入覆盖以契约中的等价类、边界和非法值为准，枚举、布尔和无上界字段按实际约束设计。
+4. 记录高风险分支的可观察断言和种子数据。
+5. 用例数用于统计。验收条件、规则和风险决定交付范围。
+6. 用同一份结构化数据导出 Excel 和 XMind；保持 case_id、rule_id 与优先级一致。
 7. **You MUST NOT use vague placeholders** like "等", "...", "etc.", "similar cases" to abbreviate test cases — every single case must be written out with full content
 8. **You MUST read the complete requirement document before starting analysis** — no skimming, no guessing
 9. **You MUST proceed through Steps 0→0.5→1→2→3→4→5→6→7 IN ORDER** — do not jump ahead
 10. **You MUST stop at every ⛔ CHECKPOINT and verify before proceeding**
 11. **EVERY test case expected result MUST cite a business rule ID (GATE-0.5)** — 预期结果必须引用《业务规则清单》的规则编号（如 R-012）；**没有规则依据的预期 = 待确认项，不是用例**，单独列入"待确认清单"交还需求方，禁止编造
 
-### 📊 Output Calibration (USE THIS TO SET YOUR TARGET)
+### Scope and Coverage
 
-Before generating, estimate complexity and set your target:
-
-| Complexity | Characteristics | Expected Test Cases |
-|-----------|-----------------|-------------------|
-| **Simple** | 3-5 input fields, 1-2 APIs | 80-120 test cases |
-| **Medium** | 5-10 input fields, 3-5 APIs | 150-250 test cases |
-| **Complex** | 10+ input fields, 5+ APIs | 250-400+ test cases |
-| **API-only** | N endpoints | Minimum 7 × N test cases |
-
-**If your output falls below the calibration minimum, you have FAILED the enforcement rules. Go back.**
+按受影响入口、已确认验收条件、关键分支和回归风险列测试范围。简单变更可只需少量用例。记录所有未覆盖项及原因。
 
 ### 🚫 Prohibited Behaviors
 
-- **MUST NOT** skip any of the 10 testing dimensions
-- **MUST NOT** produce fewer than 5 test cases per dimension
+- Scan all 10 dimensions and record applicability
 - **MUST NOT** output only format examples without real content
 - **MUST NOT** abbreviate test cases with "..." or "等"
 - **MUST NOT** merge different test scenarios into a single test case
@@ -68,8 +58,8 @@ Before generating, estimate complexity and set your target:
 Generate comprehensive, high-coverage, non-redundant test cases from requirement documents using systematic testing methodologies. This skill transforms textual requirements into structured test points and test cases across **10 testing dimensions**, ensuring thorough coverage while avoiding duplication.
 
 **Enhanced Features:**
-- ✅ **10 Testing Dimensions** with quantitative minimums per dimension
-- ✅ **API Testing 7 Dimensions** with minimum 7 cases per endpoint
+- ✅ **10 Testing Dimensions** with applicability and risk-based depth
+- ✅ **API Testing 7 Dimensions** with applicable contract checks per endpoint
 - ✅ **Self-Check Gate** (hard quantitative gates, not soft recommendations)
 - ✅ **External Dependencies Analysis** (APIs, services, cache, DB)
 - ✅ **Risk Point Identification** (high-risk logic)
@@ -214,12 +204,12 @@ Use this skill when:
 
 | Scenario | Primary Method | Secondary Method | Min Cases per Element |
 |----------|---------------|------------------|----------------------|
-| Form with input validation | Equivalence Partitioning | Boundary Value Analysis | 5 per field |
+| Form with input validation | Equivalence Partitioning | Boundary Value Analysis | 按字段约束 |
 | Business rule engine | Decision Table | Cause-Effect Graphing | 2ⁿ (n=conditions) |
 | Workflow system | State Transition | Error Guessing | N×M (states×transitions) |
 | Configuration testing | Orthogonal Array | Pairwise | L4/L8/L9 array size |
 | API with multiple parameters | Equivalence Partitioning | Pairwise | 7 per endpoint |
-| Search/filter functionality | Boundary Value | Equivalence Partitioning | 5 per filter |
+| Search/filter functionality | Boundary Value | Equivalence Partitioning | 按筛选条件 |
 | User registration flow | State Transition | Error Guessing | 8+ per state |
 | Payment processing | Decision Table | Boundary Value | 10+ per rule |
 
@@ -425,11 +415,7 @@ Read and understand the requirement document thoroughly:
      6. POST /api/admin/blacklist - 黑名单配置
      ```
 
-9. **Determine Output Calibration Target**
-   - Count input fields → F
-   - Count API endpoints → A
-   - Minimum target = (F × 5) + (A × 7) + (10 dimensions × 5) = 5F + 7A + 50
-   - Use calibration table from ⚠️ 执行铁律 section to set explicit target number
+9. **Define coverage scope** by acceptance criterion, affected endpoint, documented boundary and risk.
 
 **Output Format:**
 ```markdown
@@ -463,11 +449,8 @@ Read and understand the requirement document thoroughly:
    - Endpoint 1: [METHOD] [PATH] — [PURPOSE]
    - Endpoint 2: [METHOD] [PATH] — [PURPOSE]
 
-8. **Output Calibration Target**
-   - Input fields: [F] → expects [F × 5] minimum input test cases
-   - API endpoints: [A] → expects [A × 7] minimum API test cases
-   - Dimension baseline: 10 × 5 = 50 minimum
-   - **TOTAL TARGET: [number] test cases minimum**
+8. **Coverage Scope**
+   - [Applicable acceptance criteria, risks and exclusions]
 ```
 
 ### ⛔ CHECKPOINT 1: Before proceeding to Step 2
@@ -479,7 +462,7 @@ Read and understand the requirement document thoroughly:
 - [ ] State transitions mapped
 - [ ] External dependencies identified
 - [ ] Risk points identified
-- [ ] Output calibration target calculated and stated explicitly
+- [ ] Coverage scope and exclusions stated explicitly
 - [ ] If ANY check fails → STOP and re-analyze before proceeding
 
 ---
@@ -488,59 +471,57 @@ Read and understand the requirement document thoroughly:
 
 Extract testable elements from requirements across **10 testing dimensions**:
 
-#### Testing Dimensions Checklist (MANDATORY — ALL 10 MUST BE COVERED)
+#### Testing Dimensions Checklist (SCAN ALL 10 DIMENSIONS)
 
-| # | 测试维度 | 测试点 | Minimum Cases |
+| # | 测试维度 | 测试点 | Applicability |
 |---|---------|--------|---------------|
-| **1. 功能测试** | | | **5+** |
+| **1. 功能测试** | | | 适用时覆盖 |
 | | 正常流程 | 主流程、分支流程 | |
 | | 业务规则 | 条件组合、逻辑冲突 | |
-| **2. 输入测试** | | | **5 per field** |
+| **2. 输入测试** | | | 按字段契约 |
 | | 合法输入 | 有效值、格式正确 | |
 | | 非法输入 | 无效值、格式错误 | |
 | | 空值/null | null、空字符串、缺失字段 | |
 | | 超长/极值 | 最大长度、超大数值 | |
 | | 特殊字符 | 转义字符、表情、HTML | |
-| **3. 边界测试** | | | **5+** |
+| **3. 边界测试** | | | 适用时覆盖 |
 | | 临界值 | 上界、下界、边界值 | |
 | | 边界外值 | 上界+1、下界-1 | |
-| **4. 业务规则测试** | | | **5+** |
+| **4. 业务规则测试** | | | 适用时覆盖 |
 | | 多条件组合 | 判定表、决策树 | |
 | | 逻辑冲突 | 矛盾条件、互斥规则 | |
-| **5. 状态流转测试** | | | **5+** |
+| **5. 状态流转测试** | | | 适用时覆盖 |
 | | 正常流转 | 合法状态转换 | |
 | | 非法跳转 | 跳过中间状态、回退 | |
-| **6. 异常测试** | | | **5+** |
+| **6. 异常测试** | | | 适用时覆盖 |
 | | 参数缺失 | 必填参数为空 | |
 | | 数据不存在 | 查询不存在记录 | |
 | | 服务异常 | 外部服务不可用 | |
-| **7. 并发与幂等性** | | | **5+** |
+| **7. 并发与幂等性** | | | 适用时覆盖 |
 | | 重复请求 | 幂等性验证 | |
 | | 并发请求 | 多用户同时操作 | |
 | | 数据一致性 | 并发数据完整性 | |
-| **8. 容错与稳定性** | | | **5+** |
+| **8. 容错与稳定性** | | | 适用时覆盖 |
 | | 超时 | 请求超时处理 | |
 | | 重试 | 失败重试机制 | |
 | | 降级 | 服务降级策略 | |
 | | 部分失败 | 部分成功处理 | |
-| **9. 安全测试** | | | **5+** |
+| **9. 安全测试** | | | 适用时覆盖 |
 | | SQL注入 | 恶意SQL语句 | |
 | | XSS | 跨站脚本攻击 | |
 | | 越权访问 | 权限绕过 | |
 | | Token校验 | 认证失效 | |
-| **10. 性能测试** | | | **5+** |
+| **10. 性能测试** | | | 适用时覆盖 |
 | | 高并发 | 大量并发请求 | |
 | | 大数据量 | 大数据集处理 | |
-
-**TOTAL MINIMUM from dimensions alone: 50 test cases. This is BEFORE input fields and API endpoints are counted.**
 
 ### ⛔ CHECKPOINT 2: Before proceeding to Step 3
 
 - [ ] All 10 testing dimensions have been evaluated for test points
-- [ ] Each dimension has at least 5 test points identified
+- [ ] Each dimension has test points or an applicability rationale
 - [ ] Every input field from Step 1 has test points for: valid, boundary-low, boundary-high, invalid, empty/null
-- [ ] Every API endpoint from Step 1 has test points for all 7 API dimensions
-- [ ] Total test points count ≥ your calibration target
+- [ ] Affected endpoints have applicable API checks and exclusions
+- [ ] Each acceptance criterion and high-risk branch is mapped
 - [ ] If ANY check fails → STOP and identify missing test points before proceeding
 
 ---
@@ -629,7 +610,7 @@ For API/interface testing, use dedicated format covering 7 dimensions:
 | TC-API-001 | /api/endpoint | 参数校验-必填参数缺失 | POST | {} | HTTP 400<br>{"code":"PARAM_MISSING"} | 1.参数校验 | P0 |
 ```
 
-**API Testing 7 Dimensions (EVERY endpoint MUST have cases for ALL 7):**
+**API Testing 7 Dimensions (scan all 7 and document applicability):**
 
 1. **参数校验 (Parameter Validation)**
    - 必填参数缺失
@@ -690,10 +671,10 @@ Generate test cases in THIS exact order to ensure no dimension is skipped:
 
 ### ⛔ CHECKPOINT 4: Before proceeding to Step 5
 
-- [ ] Total test cases generated ≥ calibration target from Step 1
-- [ ] Every input field has ≥ 5 test cases (valid + boundary-low + boundary-high + invalid + empty/null)
-- [ ] Every API endpoint has ≥ 7 test cases (one per API dimension)
-- [ ] All 10 dimensions have ≥ 5 test cases each
+- [ ] Each acceptance criterion is covered or has a recorded gap
+- [ ] Each changed input has contract-relevant boundaries and invalid inputs covered
+- [ ] Each affected endpoint has applicable contract and risk checks
+- [ ] Each dimension has applicable cases or an exclusion reason
 - [ ] No test case uses "..." or "等" as placeholder
 - [ ] No test cases are merged or abbreviated
 - [ ] Count by dimension:
@@ -708,7 +689,6 @@ Generate test cases in THIS exact order to ensure no dimension is skipped:
   - 安全测试 (SEC): ___ cases
   - 性能测试 (PERF): ___ cases
   - **TOTAL: ___ cases**
-- [ ] If total < calibration target → STOP and go back to generate more cases
 
 ---
 
@@ -770,8 +750,7 @@ Verify test coverage across all dimensions:
 - [ ] Coverage checklist completed with ALL checkboxes ticked
 - [ ] Coverage matrix filled with actual case counts (no "XX" placeholders)
 - [ ] Every method listed has corresponding test cases
-- [ ] Every dimension listed has ≥ 5 test cases
-- [ ] If ANY dimension has 0 cases → STOP and generate cases for it NOW
+- [ ] Each applicable dimension has cases or a documented gap
 
 ---
 
@@ -779,56 +758,17 @@ Verify test coverage across all dimensions:
 
 ⛔ **STOP. Before finalizing, verify ALL of these hard gates:**
 
-#### Gate 1: Total Count
-```
-Count total test cases: ___
-Calibration minimum target: ___
-PASS if total ≥ target, FAIL if total < target
-```
-**If FAIL → INCOMPLETE. Go back to Step 4 and supplement.**
+#### Gate 1: Acceptance Criteria
+Map each acceptance criterion and high-risk branch to a stable case ID or a documented gap. Update the coverage matrix from the actual case data.
 
-#### Gate 2: API Endpoint Coverage
-```
-For EACH API endpoint:
-  Count test cases for this endpoint: ___
-  PASS if ≥ 7, FAIL if < 7
+#### Gate 2: Endpoint Coverage
+Map affected endpoints to the applicable contract checks, including error responses where specified.
 
-Endpoint 1: [name] → [count] cases → PASS/FAIL
-Endpoint 2: [name] → [count] cases → PASS/FAIL
-...
-```
-**If ANY endpoint FAILS → INCOMPLETE. Go back to Step 4 and supplement.**
-
-#### Gate 3: Input Field Coverage
-```
-For EACH input field:
-  Count test cases covering this field: ___
-  PASS if ≥ 5, FAIL if < 5
-
-Field 1: [name] → [count] cases → PASS/FAIL
-Field 2: [name] → [count] cases → PASS/FAIL
-...
-```
-**If ANY field FAILS → INCOMPLETE. Go back to Step 4 and supplement.**
+#### Gate 3: Input Coverage
+Cover documented value classes, boundaries and invalid inputs on affected fields.
 
 #### Gate 4: Dimension Coverage
-```
-For EACH of 10 dimensions:
-  Count test cases in this dimension: ___
-  PASS if ≥ 5, FAIL if 0
-
-1. 功能测试: ___ cases → PASS/FAIL
-2. 输入测试: ___ cases → PASS/FAIL
-3. 边界测试: ___ cases → PASS/FAIL
-4. 业务规则: ___ cases → PASS/FAIL
-5. 状态流转: ___ cases → PASS/FAIL
-6. 异常测试: ___ cases → PASS/FAIL
-7. 并发与幂等性: ___ cases → PASS/FAIL
-8. 容错与稳定性: ___ cases → PASS/FAIL
-9. 安全测试: ___ cases → PASS/FAIL
-10. 性能测试: ___ cases → PASS/FAIL
-```
-**If ANY dimension has 0 cases → INCOMPLETE. Go back to Step 4 and supplement.**
+Scan all ten dimensions and record applicable checks, exclusions and blockers.
 
 #### Gate 5: Content Quality
 - [ ] No test case uses placeholder text ("等", "...", "etc.")
@@ -894,14 +834,14 @@ PASS if: every in-scope case cites R-xxx, and all rule-less expectations moved t
 
 ### ⛔ CHECKPOINT 6: Before proceeding to Step 7
 
-- [ ] Gate 1 PASSED (total count ≥ target)
-- [ ] Gate 2 PASSED (every API endpoint ≥ 7 cases)
-- [ ] Gate 3 PASSED (every input field ≥ 5 cases)
-- [ ] Gate 4 PASSED (every dimension has ≥ 5 cases, none has 0)
+- [ ] Gate 1 PASSED (acceptance criteria and risk mapped)
+- [ ] Gate 2 PASSED (applicable endpoint coverage)
+- [ ] Gate 3 PASSED (applicable input coverage)
+- [ ] Gate 4 PASSED (dimension applicability recorded)
 - [ ] Gate 5 PASSED (no placeholder text, all cases have specific data)
 - [ ] Gate 6 PASSED (all 6 self-check questions answered, no 遗漏 items)
 - [ ] Gate 7 PASSED (GATE-0.5: every expected result cites R-xxx; rule-less expectations in 待确认清单)
-- [ ] If ANY gate FAILED → STOP, go back to Step 4, supplement, and re-run ALL gates
+- [ ] Fix actionable gaps and rerun the gates. Keep blocked items visible as pending or uncovered, with reasons and impact.
 
 ---
 
@@ -913,11 +853,11 @@ Final review checklist:
 - [ ] Test cases are independent and executable
 - [ ] Expected results are clear and verifiable
 - [ ] Priority assignment is reasonable
-- [ ] **Self-check Gate 6 completed — ALL 6 gates PASSED**
-- [ ] **All 10 testing dimensions have ≥ 5 cases each**
-- [ ] **API testing 7 dimensions covered for every endpoint**
+- [ ] **Self-check gates completed, with pending items recorded**
+- [ ] **All dimensions have cases or recorded exclusions**
+- [ ] **Applicable API testing dimensions checked for each affected endpoint**
 - [ ] **ALL API endpoints identified in Step 1 have test cases**
-- [ ] **Total test case count meets or exceeds calibration target**
+- [ ] **Case IDs and rules match across the ledger, XMind and Markdown**
 
 ---
 
@@ -958,11 +898,7 @@ Final review checklist:
 **风险点:**
 - 风险1: [高危逻辑]
 
-**Output Calibration:**
-- Input fields: [F] fields → [F × 5] minimum input cases
-- API endpoints: [A] endpoints → [A × 7] minimum API cases
-- Dimension baseline: 10 × 5 = 50 minimum
-- **TOTAL TARGET: [number] test cases minimum**
+**Coverage Scope:** [affected endpoints, applicable checks and exclusions]
 ```
 
 ### 2. 功能测试用例 (Functional Test Cases)
@@ -1018,10 +954,10 @@ Final review checklist:
 ```markdown
 ### 自检与补充
 
-**Gate 1 - Total Count:** [PASS/FAIL] — [actual] / [target]
-**Gate 2 - API Coverage:** [PASS/FAIL] — all endpoints ≥ 7 cases
-**Gate 3 - Input Coverage:** [PASS/FAIL] — all fields ≥ 5 cases
-**Gate 4 - Dimension Coverage:** [PASS/FAIL] — all dimensions ≥ 5 cases
+**Gate 1 - Acceptance Criteria:** [PASS/FAIL] — mapped criteria and documented gaps
+**Gate 2 - API Coverage:** [PASS/FAIL] — applicable contract checks
+**Gate 3 - Input Coverage:** [PASS/FAIL] — documented value classes and boundaries
+**Gate 4 - Dimension Coverage:** [PASS/FAIL] — applicable checks and exclusions
 **Gate 5 - Content Quality:** [PASS/FAIL] — no placeholders
 **Gate 6 - Self-Check:** [PASS/FAIL] — no 遗漏 items
 
@@ -1078,12 +1014,12 @@ Final review checklist:
 - 性能测试: XX条
 
 **覆盖度评估:**
-- 功能覆盖: 100%
-- 输入覆盖: 100%
-- 边界覆盖: 100%
-- 异常覆盖: 100%
-- 并发覆盖: 100%
-- 安全覆盖: 100%
+- 功能覆盖: [实际覆盖数 / 适用数、缺口]
+- 输入覆盖: [实际覆盖数 / 适用数、缺口]
+- 边界覆盖: [实际覆盖数 / 适用数、缺口]
+- 异常覆盖: [实际覆盖数 / 适用数、缺口]
+- 并发覆盖: [实际覆盖数 / 适用数、缺口]
+- 安全覆盖: [实际覆盖数 / 适用数、缺口]
 
 **风险点识别:**
 - 风险1: [描述]
@@ -1094,7 +1030,7 @@ Final review checklist:
 - 建议2: [描述]
 
 **Gate Verification:**
-- Total cases vs target: [actual] / [target] → PASS/FAIL
+- Acceptance criteria: [mapped] / [in scope], with documented gaps
 - All 6 self-check gates: PASS/FAIL
 ```
 
@@ -1110,10 +1046,10 @@ Use `scripts/export_to_excel.py` to export test cases to Excel format.
 - Handle MergedCell exceptions when iterating columns
 - Use proper imports (`from openpyxl.cell.cell import MergedCell`)
 - Test code incrementally — don't generate all data at once
-- Verify file creation with `ls -lh` before declaring success
+- Read the workbook back and compare ordered case IDs, priorities and statuses to the case data.
 
 ### XMind Export
-Use `scripts/export_to_xmind.py` to export test cases to XMind mind map format.
+Use `scripts/export_to_xmind.py` with the same case list used for Excel. Regeneration replaces the previous generated map. Verify leaf IDs and priority markers by reading back the archive. Keep human annotations in a separate source if they need to survive regeneration.
 
 ---
 
@@ -1130,7 +1066,7 @@ Use `scripts/export_to_xmind.py` to export test cases to XMind mind map format.
 9. **Include negative tests** — Not just happy path
 10. **Document assumptions** — Make implicit requirements explicit
 11. **Always run self-check gates** — Ensure completeness before finalizing
-12. **Cover all 10 dimensions** — Don't skip concurrency, security, fault tolerance
+12. **Scan all 10 dimensions** — Document applicability for concurrency, security and fault tolerance
 13. **API testing must cover 7 dimensions** — Especially idempotency and concurrency
 14. **Identify risk points early** — Focus on high-risk areas
 15. **Excel generation best practices** — Avoid common Python/openpyxl errors:
@@ -1138,7 +1074,7 @@ Use `scripts/export_to_xmind.py` to export test cases to XMind mind map format.
     - Handle MergedCell exceptions when iterating columns
     - Use proper imports (`from openpyxl.cell.cell import MergedCell`)
     - Test code incrementally — don't generate all data at once
-    - Verify file creation with `ls -lh` before declaring success
+    - Read the workbook back and compare ordered case IDs, priorities and statuses to the case data.
 16. **Code quality in generation scripts** — Prevent syntax errors:
     - Verify all parentheses are matched
     - Use proper string escaping for newlines in cell values
@@ -1164,24 +1100,24 @@ Use `scripts/export_to_xmind.py` to export test cases to XMind mind map format.
 
 **Expected Output Sections:**
 1. ✅ 业务规则清单（Step 0.5 产出：规则编号 + 陈述 + 原文引用 + 关联规则）
-2. ✅ 需求解析（8个方面 — including API list and calibration target）
-3. ✅ 测试点分析（10个维度，每个维度 ≥ 5 test points）
+2. ✅ 需求解析（8个方面 — including API list and coverage scope）
+3. ✅ 测试点分析（扫描十个维度并标注适用性）
 4. ✅ 功能测试用例（表格 — ALL cases written explicitly, no abbreviations; 预期结果引用 R-xxx）
-5. ✅ 接口测试用例（表格 — ≥ 7 cases per endpoint; 预期结果引用 R-xxx）
+5. ✅ 接口测试用例（表格 — 覆盖适用接口与风险; 预期结果引用 R-xxx）
 6. ✅ 待确认清单（GATE-0.5：无规则依据的预期，单独列出交还需求方）
 7. ✅ 覆盖说明（清单 with actual case counts per dimension）
 8. ✅ 自检与补充（7 gates PASS/FAIL + 6 questions）
 9. ✅ 测试总结报告（with dimension-by-dimension statistics）
 
-**Output Size Expectation:**
-- Simple requirement → 80-120 test cases
-- Medium requirement → 150-250 test cases
-- Complex requirement → 250-400+ test cases
-- **If you're producing < 80 test cases for any non-trivial requirement, you are ABBREVIATING and VIOLATING enforcement rules**
+按经确认的规则与风险决定用例数量。
 
 ---
 
 ## Changelog
+
+### Risk-based coverage
+
+Fixed numerical quotas below describe historical releases. The current gates are based on applicability, acceptance criteria, and risk.
 
 ### v3.1 (Rule Extraction Edition — CURRENT)
 - ✅ Added Step 0.5: business rule extraction pipeline (结构解析→分批提取→逐批核验→归并→关联→大纲)
